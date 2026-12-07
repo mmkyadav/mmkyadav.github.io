@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+:root {
+  --bg-blueprint: #071426;
+  --bg-structure: #102b43;
+  --line-cyan: #a9dfff;
+  --text-white: #e5f4ff;
+  --accent-orange: #ffab69;
+  --infra-blue: #397f9f;
+}
+
+@theme inline {
+  --color-blueprint: #071426;
+  --color-structure: #102b43;
+  --color-cyan-tech: #a9dfff;
+  --color-white-bp: #e5f4ff;
+  --color-orange-sig: #ffab69;
+  --color-infra: #397f9f;
+  --font-heading: var(--font-heading);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+/* Subtle CAD blueprint background grid */
+.blueprint-grid-bg {
+  background-color: #071426;
+  background-image:
+    linear-gradient(to right, rgba(57, 127, 159, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(57, 127, 159, 0.08) 1px, transparent 1px),
+    linear-gradient(to right, rgba(169, 223, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(169, 223, 255, 0.04) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+}
+
+/* Custom thin architectural scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #071426;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #102b43;
+  border: 1px solid rgba(169, 223, 255, 0.25);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #397f9f;
+}
+
+*:focus-visible {
+  outline: 2px solid #ffab69;
+  outline-offset: 2px;
+}
+
+@keyframes conduit-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-conduit-flow {
+  animation: conduit-flow 1.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
