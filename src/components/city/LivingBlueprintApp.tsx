@@ -6,6 +6,7 @@ import { DISTRICTS } from "@/data/districts";
 import { BUILDINGS } from "@/data/buildings";
 import { clamp, easeOutCubic, lerp } from "@/lib/projection";
 import { CityWorld } from "./CityWorld";
+import { CityCanvas3D } from "./CityCanvas3D";
 import { CityHUD } from "@/components/navigation/CityHUD";
 import { InspectorPanel } from "@/components/overlays/InspectorPanel";
 import { MobileCityView } from "@/components/navigation/MobileCityView";
@@ -22,6 +23,7 @@ export const LivingBlueprintApp: React.FC = () => {
   const [hoveredBuildingId, setHoveredBuildingId] = useState<string | null>(null);
   const [isExploded, setIsExploded] = useState(false);
   const [manualOverride, setManualOverride] = useState(false);
+  const [webglAvailable, setWebglAvailable] = useState(true);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
     typeof window !== "undefined"
       ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -114,15 +116,19 @@ export const LivingBlueprintApp: React.FC = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const handleWebGLUnavailable = useCallback(() => {
+    setWebglAvailable(false);
+  }, []);
+
   // Compute target camera declaratively
   const targetCamera: CameraState = useMemo(() => {
     if (selectedBuilding) {
       return {
         tilt: ISOMETRIC_TILT,
         yaw: ISOMETRIC_YAW,
-        zoom: 1.65,
-        panX: selectedBuilding.x,
-        panY: selectedBuilding.y,
+        zoom: 1.72,
+        panX: selectedBuilding.x + 75,
+        panY: selectedBuilding.y - 66,
       };
     }
 
@@ -130,9 +136,9 @@ export const LivingBlueprintApp: React.FC = () => {
       return {
         tilt: ISOMETRIC_TILT,
         yaw: ISOMETRIC_YAW,
-        zoom: 1.35,
-        panX: selectedDistrict.x + 85,
-        panY: selectedDistrict.y,
+        zoom: 1.38,
+        panX: selectedDistrict.x + 95,
+        panY: selectedDistrict.y - 84,
       };
     }
 
@@ -286,27 +292,51 @@ export const LivingBlueprintApp: React.FC = () => {
         {/* Scroll runway driving Stage 1 -> Stage 2 -> Stage 3 -> 7-District Tour */}
         <div className="h-[850vh]" aria-hidden="true" />
 
-        {/* Fixed Full-Viewport City Canvas */}
+        {/* Fixed Full-Viewport City Canvas (Three.js CAD Blueprint with SVG fallback) */}
         <main className="fixed inset-0 z-10 flex items-center justify-center overflow-hidden">
-          <CityWorld
-            camera={prefersReducedMotion ? targetCamera : camera}
-            constructionProgress={constructionProgress}
-            selectedDistrictId={activeDistrictId}
-            selectedBuildingId={selectedBuildingId}
-            hoveredBuildingId={hoveredBuildingId}
-            isExploded={isExploded}
-            onSelectDistrict={handleSelectDistrict}
-            onSelectBuilding={handleSelectBuilding}
-            onHoverBuilding={setHoveredBuildingId}
-            onClearSelection={() => {
-              if (selectedBuildingId) {
-                setSelectedBuildingId(null);
-                setIsExploded(false);
-              } else if (activeDistrictId) {
-                handleReturnToCity();
-              }
-            }}
-          />
+          {isDesktop && webglAvailable ? (
+            <CityCanvas3D
+              cameraState={prefersReducedMotion ? targetCamera : camera}
+              constructionProgress={constructionProgress}
+              selectedDistrictId={activeDistrictId}
+              selectedBuildingId={selectedBuildingId}
+              hoveredBuildingId={hoveredBuildingId}
+              isExploded={isExploded}
+              prefersReducedMotion={prefersReducedMotion}
+              onSelectDistrict={handleSelectDistrict}
+              onSelectBuilding={handleSelectBuilding}
+              onHoverBuilding={setHoveredBuildingId}
+              onClearSelection={() => {
+                if (selectedBuildingId) {
+                  setSelectedBuildingId(null);
+                  setIsExploded(false);
+                } else if (activeDistrictId) {
+                  handleReturnToCity();
+                }
+              }}
+              onWebGLUnavailable={handleWebGLUnavailable}
+            />
+          ) : (
+            <CityWorld
+              camera={prefersReducedMotion ? targetCamera : camera}
+              constructionProgress={constructionProgress}
+              selectedDistrictId={activeDistrictId}
+              selectedBuildingId={selectedBuildingId}
+              hoveredBuildingId={hoveredBuildingId}
+              isExploded={isExploded}
+              onSelectDistrict={handleSelectDistrict}
+              onSelectBuilding={handleSelectBuilding}
+              onHoverBuilding={setHoveredBuildingId}
+              onClearSelection={() => {
+                if (selectedBuildingId) {
+                  setSelectedBuildingId(null);
+                  setIsExploded(false);
+                } else if (activeDistrictId) {
+                  handleReturnToCity();
+                }
+              }}
+            />
+          )}
         </main>
 
         {/* Persistent Blueprint HUD */}
