@@ -24,7 +24,7 @@ export const MobileCityView: React.FC<MobileCityViewProps> = ({
   );
 
   return (
-    <div className="lg:hidden min-h-screen blueprint-grid-bg text-[#E5F4FF] pb-16">
+    <div className="md:hidden min-h-screen blueprint-grid-bg text-[#E5F4FF] pb-16">
       {/* Compact Header */}
       <header className="sticky top-0 z-20 border-b border-[#397F9F]/50 bg-[#071426]/95 backdrop-blur-md px-4 py-3">
         <div className="flex items-center justify-between gap-2">
@@ -55,15 +55,15 @@ export const MobileCityView: React.FC<MobileCityViewProps> = ({
             <span className="text-[#FFAB69]">Tap a District</span>
           </div>
           <svg
-            viewBox="-400 -340 800 720"
-            className="w-full h-52"
+            viewBox="-540 -460 1080 980"
+            className="w-full h-56"
             role="img"
             aria-label="Simplified mobile city masterplan"
           >
             {/* Crosshair axes */}
-            <line x1="-360" y1="0" x2="360" y2="0" stroke="#397F9F" strokeOpacity={0.35} />
-            <line x1="0" y1="-310" x2="0" y2="350" stroke="#397F9F" strokeOpacity={0.35} />
-            <circle cx="0" cy="0" r="18" fill="none" stroke="#FFAB69" strokeWidth={2} />
+            <line x1="-480" y1="0" x2="480" y2="0" stroke="#397F9F" strokeOpacity={0.35} />
+            <line x1="0" y1="-420" x2="0" y2="470" stroke="#397F9F" strokeOpacity={0.35} />
+            <circle cx="0" cy="0" r="24" fill="none" stroke="#FFAB69" strokeWidth={2.5} />
 
             {DISTRICTS.map((d) => {
               const active = d.id === selectedDistrict.id;
@@ -81,18 +81,18 @@ export const MobileCityView: React.FC<MobileCityViewProps> = ({
                     y={d.y - d.zoneDepth / 2}
                     width={d.zoneWidth}
                     height={d.zoneDepth}
-                    rx={6}
+                    rx={8}
                     fill={active ? "#FFAB69" : "#102B43"}
                     fillOpacity={active ? 0.22 : 0.45}
                     stroke={active ? "#FFAB69" : "#A9DFFF"}
-                    strokeWidth={active ? 3 : 1.5}
+                    strokeWidth={active ? 3.5 : 1.8}
                   />
                   <text
                     x={d.x}
-                    y={d.y - 4}
+                    y={d.y - 6}
                     textAnchor="middle"
                     fill={active ? "#FFAB69" : "#E5F4FF"}
-                    fontSize="20"
+                    fontSize="26"
                     fontWeight="700"
                     fontFamily="var(--font-mono), monospace"
                   >
@@ -100,10 +100,10 @@ export const MobileCityView: React.FC<MobileCityViewProps> = ({
                   </text>
                   <text
                     x={d.x}
-                    y={d.y + 20}
+                    y={d.y + 26}
                     textAnchor="middle"
                     fill="#A9DFFF"
-                    fontSize="16"
+                    fontSize="20"
                     fontFamily="var(--font-mono), monospace"
                   >
                     {d.shortName}
@@ -112,6 +112,9 @@ export const MobileCityView: React.FC<MobileCityViewProps> = ({
               );
             })}
           </svg>
+          <p className="text-center font-mono text-[10px] tracking-widest uppercase text-[#A9DFFF]/80 mt-2">
+            Scroll to navigate city
+          </p>
         </div>
       </section>
 

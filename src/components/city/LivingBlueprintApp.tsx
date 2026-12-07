@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Building, CameraState, CityView, District, DistrictId } from "@/types/city";
-import { DISTRICTS } from "@/data/districts";
+import { DISTRICTS, sampleRoadTour } from "@/data/districts";
 import { BUILDINGS } from "@/data/buildings";
 import { clamp, easeOutCubic, lerp } from "@/lib/projection";
 import { CityWorld } from "./CityWorld";
@@ -31,7 +31,7 @@ export const LivingBlueprintApp: React.FC = () => {
   );
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== "undefined"
-      ? window.matchMedia("(min-width: 1024px)").matches
+      ? window.matchMedia("(min-width: 768px)").matches
       : true
   );
   const [idleYawOffset, setIdleYawOffset] = useState(0);
@@ -52,17 +52,16 @@ export const LivingBlueprintApp: React.FC = () => {
   const [mobileDistrictId, setMobileDistrictId] = useState<DistrictId>("intro");
   const [mobileBuilding, setMobileBuilding] = useState<Building | null>(null);
 
-  // Scroll-driven district tour after the city is built (0.32 -> 1.00)
-  const scrollTourDistrictId: DistrictId | null = useMemo(() => {
+  // Scroll-driven road tour after the city is built (0.32 -> 1.00)
+  const roadTourSample = useMemo(() => {
     if (scrollProgress < TOUR_START) return null;
     const tourRatio = clamp((scrollProgress - TOUR_START) / (1 - TOUR_START), 0, 0.9999);
-    const idx = Math.floor(tourRatio * DISTRICTS.length);
-    return DISTRICTS[idx]?.id ?? null;
+    return sampleRoadTour(tourRatio);
   }, [scrollProgress]);
 
   const activeDistrictId = manualOverride
     ? selectedDistrictId
-    : selectedDistrictId ?? scrollTourDistrictId;
+    : selectedDistrictId ?? roadTourSample?.districtId ?? null;
 
   const selectedDistrict = useMemo(
     () => DISTRICTS.find((d) => d.id === activeDistrictId) ?? null,
@@ -91,7 +90,7 @@ export const LivingBlueprintApp: React.FC = () => {
   // Detect reduced motion preference and desktop viewport
   useEffect(() => {
     const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const mqDesktop = window.matchMedia("(min-width: 1024px)");
+    const mqDesktop = window.matchMedia("(min-width: 768px)");
     const onMotion = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
     const onDesktop = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
     mqMotion.addEventListener("change", onMotion);
@@ -126,9 +125,19 @@ export const LivingBlueprintApp: React.FC = () => {
       return {
         tilt: ISOMETRIC_TILT,
         yaw: ISOMETRIC_YAW,
-        zoom: 1.72,
-        panX: selectedBuilding.x + 75,
-        panY: selectedBuilding.y - 66,
+        zoom: 1.85,
+        panX: selectedBuilding.x + 100,
+        panY: selectedBuilding.y - 88,
+      };
+    }
+
+    if (!manualOverride && roadTourSample) {
+      return {
+        tilt: ISOMETRIC_TILT,
+        yaw: ISOMETRIC_YAW,
+        zoom: 1.5,
+        panX: roadTourSample.x + 115,
+        panY: roadTourSample.y - 100,
       };
     }
 
@@ -136,9 +145,9 @@ export const LivingBlueprintApp: React.FC = () => {
       return {
         tilt: ISOMETRIC_TILT,
         yaw: ISOMETRIC_YAW,
-        zoom: 1.38,
-        panX: selectedDistrict.x + 95,
-        panY: selectedDistrict.y - 84,
+        zoom: 1.45,
+        panX: selectedDistrict.x + 115,
+        panY: selectedDistrict.y - 100,
       };
     }
 
@@ -150,7 +159,7 @@ export const LivingBlueprintApp: React.FC = () => {
       panX: 0,
       panY: lerp(10, 0, t),
     };
-  }, [selectedBuilding, selectedDistrict, scrollProgress, idleYawOffset]);
+  }, [selectedBuilding, selectedDistrict, manualOverride, roadTourSample, scrollProgress, idleYawOffset]);
 
   useEffect(() => {
     targetCameraRef.current = targetCamera;
@@ -287,8 +296,8 @@ export const LivingBlueprintApp: React.FC = () => {
 
   return (
     <>
-      {/* DESKTOP / TABLET INTERACTIVE CITY (lg+) */}
-      <div className="hidden lg:block relative blueprint-grid-bg">
+      {/* DESKTOP & TABLET INTERACTIVE CITY (md+) */}
+      <div className="hidden md:block relative blueprint-grid-bg">
         {/* Scroll runway driving Stage 1 -> Stage 2 -> Stage 3 -> 7-District Tour */}
         <div className="h-[850vh]" aria-hidden="true" />
 
@@ -303,6 +312,7 @@ export const LivingBlueprintApp: React.FC = () => {
               hoveredBuildingId={hoveredBuildingId}
               isExploded={isExploded}
               prefersReducedMotion={prefersReducedMotion}
+              roadTourPoint={!manualOverride && roadTourSample ? { x: roadTourSample.x, y: roadTourSample.y } : null}
               onSelectDistrict={handleSelectDistrict}
               onSelectBuilding={handleSelectBuilding}
               onHoverBuilding={setHoveredBuildingId}

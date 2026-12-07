@@ -27,9 +27,9 @@ interface CityWorldProps {
   onClearSelection: () => void;
 }
 
-const VIEWPORT_CENTER: Point2D = { x: 600, y: 410 };
-const GRID_EXTENT = 400;
-const GRID_STEP = 40;
+const VIEWPORT_CENTER: Point2D = { x: 720, y: 500 };
+const GRID_EXTENT = 540;
+const GRID_STEP = 45;
 
 export const CityWorld: React.FC<CityWorldProps> = ({
   camera,
@@ -109,7 +109,7 @@ export const CityWorld: React.FC<CityWorldProps> = ({
 
   return (
     <svg
-      viewBox="0 0 1200 820"
+      viewBox="0 0 1440 1000"
       className="w-full h-full select-none"
       role="img"
       aria-label="The Living Blueprint interactive architectural city masterplan"
@@ -123,7 +123,7 @@ export const CityWorld: React.FC<CityWorldProps> = ({
       </defs>
 
       {/* Subtle central blueprint illumination */}
-      <rect width="1200" height="820" fill="url(#city-vignette)" />
+      <rect width="1440" height="1000" fill="url(#city-vignette)" />
 
       {/* Ground Coordinate Grid + Blueprint Registration Marks */}
       <g pointerEvents="none">
@@ -141,10 +141,10 @@ export const CityWorld: React.FC<CityWorldProps> = ({
         ))}
         {/* Outer Blueprint Perimeter Frame */}
         {(() => {
-          const f0 = projectPoint({ x: -400, y: -400, z: 0 }, camera, VIEWPORT_CENTER);
-          const f1 = projectPoint({ x: 400, y: -400, z: 0 }, camera, VIEWPORT_CENTER);
-          const f2 = projectPoint({ x: 400, y: 400, z: 0 }, camera, VIEWPORT_CENTER);
-          const f3 = projectPoint({ x: -400, y: 400, z: 0 }, camera, VIEWPORT_CENTER);
+          const f0 = projectPoint({ x: -540, y: -540, z: 0 }, camera, VIEWPORT_CENTER);
+          const f1 = projectPoint({ x: 540, y: -540, z: 0 }, camera, VIEWPORT_CENTER);
+          const f2 = projectPoint({ x: 540, y: 540, z: 0 }, camera, VIEWPORT_CENTER);
+          const f3 = projectPoint({ x: -540, y: 540, z: 0 }, camera, VIEWPORT_CENTER);
           return (
             <polygon
               points={pointsToSvgPolygon([f0, f1, f2, f3])}
