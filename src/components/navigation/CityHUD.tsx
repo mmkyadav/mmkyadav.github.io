@@ -39,26 +39,37 @@ export const CityHUD: React.FC<CityHUDProps> = ({
 
   return (
     <>
-      {/* TOP BAR: Identity (Left) + District Nav (Right) — flex prevents overlap on tablets */}
-      <div className="fixed top-3 inset-x-4 z-30 flex items-start justify-between gap-3 pointer-events-none">
-        <header className="pointer-events-auto shrink-0 max-w-[260px] lg:max-w-xs xl:max-w-md border border-[#397F9F]/50 bg-[#071426]/85 backdrop-blur-sm px-3 py-2 xl:px-3.5 xl:py-2.5 rounded-sm">
-          <div className="flex items-center gap-2">
-            <Compass className="w-4 h-4 text-[#FFAB69] shrink-0" />
-            <span className="font-mono text-[10px] xl:text-[11px] tracking-[0.16em] text-[#A9DFFF] uppercase truncate">
-              MK-001 {"//"} The Living Blueprint
-            </span>
+      {/* TOP BAR: Identity (Left) + District Nav (Right / Scrollable Strip on Mobile) */}
+      <div className="fixed top-3 inset-x-3 md:inset-x-4 z-30 flex flex-col md:flex-row items-stretch md:items-start justify-between gap-2 md:gap-3 pointer-events-none">
+        <header className="pointer-events-auto flex md:block items-center justify-between gap-2 shrink-0 md:max-w-[260px] lg:max-w-xs xl:max-w-md border border-[#397F9F]/50 bg-[#071426]/85 backdrop-blur-sm px-3 py-2 xl:px-3.5 xl:py-2.5 rounded-sm">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <Compass className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#FFAB69] shrink-0" />
+              <span className="font-mono text-[9px] md:text-[10px] xl:text-[11px] tracking-[0.14em] text-[#A9DFFF] uppercase truncate">
+                MK-001 {"//"} The Living Blueprint
+              </span>
+            </div>
+            <h1 className="font-heading text-xs sm:text-sm xl:text-base font-semibold text-[#E5F4FF] tracking-tight truncate">
+              Mungara Muddu Krishna Yadav
+            </h1>
+            <p className="hidden sm:block font-mono text-[9px] xl:text-[10px] text-[#A9DFFF]/80 tracking-wider uppercase truncate">
+              AI Engineer · Agentic Systems · RAG · FastAPI
+            </p>
           </div>
-          <h1 className="font-heading text-xs sm:text-sm xl:text-base font-semibold text-[#E5F4FF] tracking-tight truncate">
-            Mungara Muddu Krishna Yadav
-          </h1>
-          <p className="font-mono text-[9px] xl:text-[10px] text-[#A9DFFF]/80 tracking-wider uppercase truncate">
-            AI Engineer · Agentic Systems · RAG · FastAPI
-          </p>
+
+          <button
+            type="button"
+            onClick={onOpenResume}
+            className="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 font-mono text-[10px] tracking-wider uppercase bg-[#102B43] text-[#FFAB69] border border-[#FFAB69]/60 rounded-sm shrink-0"
+          >
+            <FileText className="w-3 h-3" />
+            Resume
+          </button>
         </header>
 
         <nav
           aria-label="District navigation"
-          className="pointer-events-auto hidden md:flex flex-wrap items-center justify-end gap-1 border border-[#397F9F]/50 bg-[#071426]/85 backdrop-blur-sm p-1.5 rounded-sm"
+          className="pointer-events-auto flex md:flex-wrap items-center md:justify-end gap-1 overflow-x-auto border border-[#397F9F]/50 bg-[#071426]/85 backdrop-blur-sm p-1 md:p-1.5 rounded-sm"
         >
           {DISTRICTS.map((d) => {
             const isActive = selectedDistrict?.id === d.id;
@@ -67,7 +78,7 @@ export const CityHUD: React.FC<CityHUDProps> = ({
                 key={d.id}
                 type="button"
                 onClick={() => onSelectDistrict(d.id)}
-                className={`px-2 py-1 xl:px-2.5 xl:py-1.5 font-mono text-[10px] xl:text-[11px] tracking-wider uppercase rounded-sm transition-colors cursor-pointer ${
+                className={`shrink-0 px-2 py-1 xl:px-2.5 xl:py-1.5 font-mono text-[10px] xl:text-[11px] tracking-wider uppercase rounded-sm transition-colors cursor-pointer ${
                   isActive
                     ? "bg-[#FFAB69]/20 text-[#FFAB69] border border-[#FFAB69]/70"
                     : "text-[#E5F4FF]/85 hover:text-[#A9DFFF] hover:bg-[#102B43]/80 border border-transparent"
@@ -82,7 +93,7 @@ export const CityHUD: React.FC<CityHUDProps> = ({
           <button
             type="button"
             onClick={onOpenResume}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 xl:py-1.5 font-mono text-[10px] xl:text-[11px] tracking-wider uppercase bg-[#102B43] hover:bg-[#397F9F]/40 text-[#E5F4FF] border border-[#A9DFFF]/40 rounded-sm transition-colors cursor-pointer"
+            className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 xl:py-1.5 font-mono text-[10px] xl:text-[11px] tracking-wider uppercase bg-[#102B43] hover:bg-[#397F9F]/40 text-[#E5F4FF] border border-[#A9DFFF]/40 rounded-sm transition-colors cursor-pointer"
           >
             <FileText className="w-3.5 h-3.5 text-[#FFAB69]" />
             Resume
@@ -106,9 +117,13 @@ export const CityHUD: React.FC<CityHUDProps> = ({
         </div>
 
         {/* Bottom-Center Scroll Prompt */}
-        <div className="mx-auto flex items-center gap-2 border border-[#397F9F]/50 bg-[#071426]/90 backdrop-blur-sm px-3.5 py-1.5 rounded-sm">
+        <div
+          className={`mx-auto items-center gap-2 border border-[#397F9F]/50 bg-[#071426]/90 backdrop-blur-sm px-3 py-1.5 rounded-sm ${
+            selectedDistrict || selectedBuilding ? "hidden sm:flex" : "flex"
+          }`}
+        >
           <ChevronDown className="w-3.5 h-3.5 text-[#FFAB69] shrink-0" />
-          <span className="font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-[#E5F4FF] whitespace-nowrap">
+          <span className="font-mono text-[10px] sm:text-[11px] tracking-[0.12em] uppercase text-[#E5F4FF] whitespace-nowrap">
             Scroll to navigate city
           </span>
         </div>

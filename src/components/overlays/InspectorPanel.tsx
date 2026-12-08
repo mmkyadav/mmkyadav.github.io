@@ -40,7 +40,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   return (
     <aside
       aria-label={building ? building.name : district?.name}
-      className="fixed top-28 lg:top-24 xl:top-20 right-4 bottom-16 z-30 w-[calc(100vw-2rem)] sm:w-[440px] lg:w-[540px] xl:w-[620px] flex flex-col border border-[#397F9F]/70 bg-[#071426]/95 backdrop-blur-md rounded-sm overflow-hidden shadow-2xl"
+      className="fixed bottom-14 inset-x-2 h-[46vh] md:h-auto md:inset-x-auto md:top-28 lg:top-24 xl:top-20 md:right-4 md:bottom-16 z-30 md:w-[440px] lg:w-[540px] xl:w-[620px] flex flex-col border border-[#397F9F]/70 bg-[#071426]/95 backdrop-blur-md rounded-sm overflow-hidden shadow-2xl"
     >
       {/* Header Bar */}
       <div className="flex items-start justify-between gap-3 px-5 py-3.5 border-b border-[#397F9F]/50 bg-[#102B43]/70">

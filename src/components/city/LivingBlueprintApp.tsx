@@ -9,7 +9,6 @@ import { CityWorld } from "./CityWorld";
 import { CityCanvas3D } from "./CityCanvas3D";
 import { CityHUD } from "@/components/navigation/CityHUD";
 import { InspectorPanel } from "@/components/overlays/InspectorPanel";
-import { MobileCityView } from "@/components/navigation/MobileCityView";
 
 const ISOMETRIC_TILT = 56;
 const ISOMETRIC_YAW = -42;
@@ -47,10 +46,6 @@ export const LivingBlueprintApp: React.FC = () => {
 
   const targetCameraRef = useRef<CameraState>(camera);
   const cameraRef = useRef<CameraState>(camera);
-
-  // Mobile state
-  const [mobileDistrictId, setMobileDistrictId] = useState<DistrictId>("intro");
-  const [mobileBuilding, setMobileBuilding] = useState<Building | null>(null);
 
   // Scroll-driven road tour after the city is built (0.32 -> 1.00)
   const roadTourSample = useMemo(() => {
@@ -121,13 +116,18 @@ export const LivingBlueprintApp: React.FC = () => {
 
   // Compute target camera declaratively
   const targetCamera: CameraState = useMemo(() => {
+    // On mobile (< 768px), InspectorPanel is a bottom sheet, so push target down-right in world space
+    // to frame the district cleanly in the upper half of the screen.
+    const ox = isDesktop ? 115 : 85;
+    const oy = isDesktop ? -100 : 120;
+
     if (selectedBuilding) {
       return {
         tilt: ISOMETRIC_TILT,
         yaw: ISOMETRIC_YAW,
-        zoom: 1.85,
-        panX: selectedBuilding.x + 100,
-        panY: selectedBuilding.y - 88,
+        zoom: isDesktop ? 1.85 : 1.55,
+        panX: selectedBuilding.x + (isDesktop ? 100 : 75),
+        panY: selectedBuilding.y + (isDesktop ? -88 : 110),
       };
     }
 
@@ -135,9 +135,9 @@ export const LivingBlueprintApp: React.FC = () => {
       return {
         tilt: ISOMETRIC_TILT,
         yaw: ISOMETRIC_YAW,
-        zoom: 1.5,
-        panX: roadTourSample.x + 115,
-        panY: roadTourSample.y - 100,
+        zoom: isDesktop ? 1.5 : 1.35,
+        panX: roadTourSample.x + ox,
+        panY: roadTourSample.y + oy,
       };
     }
 
@@ -145,29 +145,29 @@ export const LivingBlueprintApp: React.FC = () => {
       return {
         tilt: ISOMETRIC_TILT,
         yaw: ISOMETRIC_YAW,
-        zoom: 1.45,
-        panX: selectedDistrict.x + 115,
-        panY: selectedDistrict.y - 100,
+        zoom: isDesktop ? 1.45 : 1.32,
+        panX: selectedDistrict.x + ox,
+        panY: selectedDistrict.y + oy,
       };
     }
 
     const t = easeOutCubic(clamp(scrollProgress / BUILD_END, 0, 1));
     return {
       tilt: lerp(0, ISOMETRIC_TILT, t),
-      yaw: lerp(0, ISOMETRIC_YAW, t) + (scrollProgress >= BUILD_END ? idleYawOffset : 0),
+      yaw: lerp(0, ISOMETRIC_YAW, t) + (scrollProgress >= BUILD_END && isDesktop ? idleYawOffset : 0),
       zoom: lerp(1.02, 1.08, t),
       panX: 0,
       panY: lerp(10, 0, t),
     };
-  }, [selectedBuilding, selectedDistrict, manualOverride, roadTourSample, scrollProgress, idleYawOffset]);
+  }, [selectedBuilding, selectedDistrict, manualOverride, roadTourSample, scrollProgress, idleYawOffset, isDesktop]);
 
   useEffect(() => {
     targetCameraRef.current = targetCamera;
   }, [targetCamera]);
 
-  // Smooth interruptible camera interpolation loop (desktop only, skipped when reduced motion is enabled)
+  // Smooth interruptible camera interpolation loop (all screen sizes, skipped only for reduced motion)
   useEffect(() => {
-    if (!isDesktop || prefersReducedMotion) return;
+    if (prefersReducedMotion) return;
     let rafId = 0;
 
     const tick = () => {
@@ -200,7 +200,7 @@ export const LivingBlueprintApp: React.FC = () => {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [prefersReducedMotion, isDesktop]);
+  }, [prefersReducedMotion]);
 
   // Subtle idle city rotation (~105s per revolution) only when idle in isometric view on desktop
   useEffect(() => {
@@ -291,98 +291,84 @@ export const LivingBlueprintApp: React.FC = () => {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [selectedBuildingId, activeDistrictId, handleReturnToCity]);
 
-  const mobileDistrict =
-    DISTRICTS.find((d) => d.id === mobileDistrictId) ?? DISTRICTS[0];
-
   return (
-    <>
-      {/* DESKTOP & TABLET INTERACTIVE CITY (md+) */}
-      <div className="hidden md:block relative blueprint-grid-bg">
-        {/* Scroll runway driving Stage 1 -> Stage 2 -> Stage 3 -> 7-District Tour */}
-        <div className="h-[850vh]" aria-hidden="true" />
+    <div className="relative blueprint-grid-bg">
+      {/* Scroll runway driving Stage 1 -> Stage 2 -> Stage 3 -> 7-District Road Tour */}
+      <div className="h-[850vh]" aria-hidden="true" />
 
-        {/* Fixed Full-Viewport City Canvas (Three.js CAD Blueprint with SVG fallback) */}
-        <main className="fixed inset-0 z-10 flex items-center justify-center overflow-hidden">
-          {isDesktop && webglAvailable ? (
-            <CityCanvas3D
-              cameraState={prefersReducedMotion ? targetCamera : camera}
-              constructionProgress={constructionProgress}
-              selectedDistrictId={activeDistrictId}
-              selectedBuildingId={selectedBuildingId}
-              hoveredBuildingId={hoveredBuildingId}
-              isExploded={isExploded}
-              prefersReducedMotion={prefersReducedMotion}
-              roadTourPoint={!manualOverride && roadTourSample ? { x: roadTourSample.x, y: roadTourSample.y } : null}
-              onSelectDistrict={handleSelectDistrict}
-              onSelectBuilding={handleSelectBuilding}
-              onHoverBuilding={setHoveredBuildingId}
-              onClearSelection={() => {
-                if (selectedBuildingId) {
-                  setSelectedBuildingId(null);
-                  setIsExploded(false);
-                } else if (activeDistrictId) {
-                  handleReturnToCity();
-                }
-              }}
-              onWebGLUnavailable={handleWebGLUnavailable}
-            />
-          ) : (
-            <CityWorld
-              camera={prefersReducedMotion ? targetCamera : camera}
-              constructionProgress={constructionProgress}
-              selectedDistrictId={activeDistrictId}
-              selectedBuildingId={selectedBuildingId}
-              hoveredBuildingId={hoveredBuildingId}
-              isExploded={isExploded}
-              onSelectDistrict={handleSelectDistrict}
-              onSelectBuilding={handleSelectBuilding}
-              onHoverBuilding={setHoveredBuildingId}
-              onClearSelection={() => {
-                if (selectedBuildingId) {
-                  setSelectedBuildingId(null);
-                  setIsExploded(false);
-                } else if (activeDistrictId) {
-                  handleReturnToCity();
-                }
-              }}
-            />
-          )}
-        </main>
+      {/* Fixed Full-Viewport City Canvas (Three.js CAD Blueprint on all devices with SVG fallback) */}
+      <main className="fixed inset-0 z-10 flex items-center justify-center overflow-hidden">
+        {webglAvailable ? (
+          <CityCanvas3D
+            cameraState={prefersReducedMotion ? targetCamera : camera}
+            constructionProgress={constructionProgress}
+            selectedDistrictId={activeDistrictId}
+            selectedBuildingId={selectedBuildingId}
+            hoveredBuildingId={hoveredBuildingId}
+            isExploded={isExploded}
+            prefersReducedMotion={prefersReducedMotion}
+            roadTourPoint={!manualOverride && roadTourSample ? { x: roadTourSample.x, y: roadTourSample.y } : null}
+            onSelectDistrict={handleSelectDistrict}
+            onSelectBuilding={handleSelectBuilding}
+            onHoverBuilding={setHoveredBuildingId}
+            onClearSelection={() => {
+              if (selectedBuildingId) {
+                setSelectedBuildingId(null);
+                setIsExploded(false);
+              } else if (activeDistrictId) {
+                handleReturnToCity();
+              }
+            }}
+            onWebGLUnavailable={handleWebGLUnavailable}
+          />
+        ) : (
+          <CityWorld
+            camera={prefersReducedMotion ? targetCamera : camera}
+            constructionProgress={constructionProgress}
+            selectedDistrictId={activeDistrictId}
+            selectedBuildingId={selectedBuildingId}
+            hoveredBuildingId={hoveredBuildingId}
+            isExploded={isExploded}
+            onSelectDistrict={handleSelectDistrict}
+            onSelectBuilding={handleSelectBuilding}
+            onHoverBuilding={setHoveredBuildingId}
+            onClearSelection={() => {
+              if (selectedBuildingId) {
+                setSelectedBuildingId(null);
+                setIsExploded(false);
+              } else if (activeDistrictId) {
+                handleReturnToCity();
+              }
+            }}
+          />
+        )}
+      </main>
 
-        {/* Persistent Blueprint HUD */}
-        <CityHUD
-          view={view}
-          scrollProgress={scrollProgress}
-          selectedDistrict={selectedDistrict}
-          selectedBuilding={selectedBuilding}
-          onSelectDistrict={handleSelectDistrict}
-          onReturnToCity={handleReturnToCity}
-          onSkipToIsometric={handleSkipToIsometric}
-          onOpenResume={handleOpenResume}
-        />
-
-        {/* District / Building Inspector Dossier */}
-        <InspectorPanel
-          district={selectedDistrict}
-          building={selectedBuilding}
-          isExploded={isExploded}
-          onToggleExploded={() => setIsExploded((prev) => !prev)}
-          onSelectBuilding={handleSelectBuilding}
-          onBackToDistrict={() => {
-            setSelectedBuildingId(null);
-            setIsExploded(false);
-          }}
-          onClose={handleReturnToCity}
-        />
-      </div>
-
-      {/* MOBILE DEDICATED EXPERIENCE (< lg) */}
-      <MobileCityView
-        selectedDistrict={mobileDistrict}
-        selectedBuilding={mobileBuilding}
-        onSelectDistrict={setMobileDistrictId}
-        onSelectBuilding={setMobileBuilding}
+      {/* Persistent Blueprint HUD */}
+      <CityHUD
+        view={view}
+        scrollProgress={scrollProgress}
+        selectedDistrict={selectedDistrict}
+        selectedBuilding={selectedBuilding}
+        onSelectDistrict={handleSelectDistrict}
+        onReturnToCity={handleReturnToCity}
+        onSkipToIsometric={handleSkipToIsometric}
+        onOpenResume={handleOpenResume}
       />
-    </>
+
+      {/* District / Building Inspector Dossier (Bottom Sheet on Mobile, Side Panel on Tablet/Desktop) */}
+      <InspectorPanel
+        district={selectedDistrict}
+        building={selectedBuilding}
+        isExploded={isExploded}
+        onToggleExploded={() => setIsExploded((prev) => !prev)}
+        onSelectBuilding={handleSelectBuilding}
+        onBackToDistrict={() => {
+          setSelectedBuildingId(null);
+          setIsExploded(false);
+        }}
+        onClose={handleReturnToCity}
+      />
+    </div>
   );
 };

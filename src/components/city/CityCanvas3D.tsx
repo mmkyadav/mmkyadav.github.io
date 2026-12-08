@@ -138,7 +138,8 @@ export const CityCanvas3D: React.FC<CityCanvas3DProps> = ({
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const isMobile = width < 768;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
     renderer.setSize(width, height);
     renderer.setClearColor(0x040e1c, 1);
     container.appendChild(renderer.domElement);
@@ -148,7 +149,9 @@ export const CityCanvas3D: React.FC<CityCanvas3DProps> = ({
 
     const getFrustumHalfH = (w: number, h: number) => {
       const asp = w / Math.max(1, h);
-      return asp < 1.35 ? 720 : 600;
+      const minHalfW = w < 768 ? 580 : 620;
+      const byWidth = minHalfW / Math.max(0.35, asp);
+      return Math.max(580, Math.min(1500, byWidth));
     };
     const aspect = width / height;
     let frustumHalfH = getFrustumHalfH(width, height);
@@ -589,8 +592,8 @@ export const CityCanvas3D: React.FC<CityCanvas3DProps> = ({
     <div className="relative w-full h-full">
       <div ref={containerRef} className="w-full h-full" />
 
-      {/* Angled Architectural Leader-Line Callouts */}
-      <svg className="pointer-events-none fixed inset-0 z-20 w-full h-full overflow-hidden">
+      {/* Angled Architectural Leader-Line Callouts (md+ screens) */}
+      <svg className="pointer-events-none fixed inset-0 z-20 hidden md:block w-full h-full overflow-hidden">
         {callouts.map((c) => {
           const isSelected = selectedDistrictId === c.id;
           const isDimmed = selectedDistrictId !== null && !isSelected;
@@ -621,7 +624,8 @@ export const CityCanvas3D: React.FC<CityCanvas3DProps> = ({
         })}
       </svg>
 
-      <div className="pointer-events-none fixed inset-0 z-20 overflow-hidden">
+      {/* Desktop/Tablet Angled Labels (md+) */}
+      <div className="pointer-events-none fixed inset-0 z-20 hidden md:block overflow-hidden">
         {callouts.map((c) => {
           const isSelected = selectedDistrictId === c.id;
           const isDimmed = selectedDistrictId !== null && !isSelected;
@@ -648,6 +652,35 @@ export const CityCanvas3D: React.FC<CityCanvas3DProps> = ({
             >
               <span className="text-[#A9DFFF] mr-1">{c.code}</span>
               {c.shortName}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Compact Mobile District Pins (< md) */}
+      <div className="pointer-events-none fixed inset-0 z-20 md:hidden overflow-hidden">
+        {callouts.map((c) => {
+          const isSelected = selectedDistrictId === c.id;
+          const isDimmed = selectedDistrictId !== null && !isSelected;
+          return (
+            <button
+              key={`mob-${c.id}`}
+              type="button"
+              onClick={() => {
+                const found = DISTRICTS.find((d) => d.id === c.id);
+                if (found) onSelectDistrict(found);
+              }}
+              style={{
+                transform: `translate(${Math.round(c.x)}px, ${Math.round(c.y)}px) translate(-50%, -50%)`,
+                opacity: isDimmed ? 0.25 : 1,
+              }}
+              className={`pointer-events-auto absolute top-0 left-0 px-1.5 py-0.5 font-mono text-[9px] tracking-wider uppercase rounded-sm border backdrop-blur-sm ${
+                isSelected
+                  ? "bg-[#071426]/95 text-[#FFAB69] border-[#FFAB69]"
+                  : "bg-[#071426]/80 text-[#E5F4FF] border-[#397F9F]/70"
+              }`}
+            >
+              {c.code}
             </button>
           );
         })}
