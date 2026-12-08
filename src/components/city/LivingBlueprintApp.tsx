@@ -293,8 +293,8 @@ export const LivingBlueprintApp: React.FC = () => {
 
   return (
     <div className="relative blueprint-grid-bg">
-      {/* Scroll runway driving Stage 1 -> Stage 2 -> Stage 3 -> 7-District Road Tour */}
-      <div className="h-[850vh]" aria-hidden="true" />
+      {/* Scroll runway driving Stage 1 -> Stage 2 -> Stage 3 -> 7-District Road Tour (0.75x speed) */}
+      <div className="h-[1140vh]" aria-hidden="true" />
 
       {/* Fixed Full-Viewport City Canvas (Three.js CAD Blueprint on all devices with SVG fallback) */}
       <main className="fixed inset-0 z-10 flex items-center justify-center overflow-hidden">
